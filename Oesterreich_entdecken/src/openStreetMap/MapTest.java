@@ -5,6 +5,7 @@ import org.openstreetmap.gui.jmapviewer.JMapViewer;
 import org.openstreetmap.gui.jmapviewer.Coordinate;
 import org.openstreetmap.gui.jmapviewer.MapMarkerDot;
 import javax.swing.JOptionPane;
+import java.util.List;
 import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -12,6 +13,7 @@ import javax.swing.JTextField;
 import javax.swing.JButton;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
+import model.Ort;
 
 /****************************************************************************************************
  * 
@@ -25,7 +27,7 @@ import java.awt.BorderLayout;
 
 public class MapTest extends JFrame
 {
-    public MapTest() {
+    public MapTest(List<Ort> locations) {
 
         setTitle("OpenStreetMap - Österreich");
         setSize(900, 600);
@@ -40,45 +42,11 @@ public class MapTest extends JFrame
             new Coordinate(47.7, 13.8), 7
         );
 
-        // Namen der Orte
-        String[] namen = {
-            "Großglockner",
-            "Stephansdom",
-            "Schloss Schönbrunn",
-            "Goldenes Dachl",
-            "Festung Hohensalzburg",
-            "Stift Melk",
-            "Pöstlingberg"
-        };
-
-        // Koordinaten der Orte
-        double[] lat = {
-            47.0742, 48.2085, 48.1845,
-            47.2683, 47.7949, 48.2271, 48.3228
-        };
-
-        double[] lon = {
-            12.6936, 16.3731, 16.3122,
-            11.3933, 13.0477, 15.3317, 14.2549
-        };
-
-        // Informationen der Orte
-        String[] infos = {
-            "Höhe: 3.798 m\nHöchster Berg Österreichs",
-            "Berühmter Dom im Herzen Wiens",
-            "Bekanntes Schloss in Wien",
-            "Wahrzeichen der Innsbrucker Altstadt",
-            "Historische Burg in Salzburg",
-            "Berühmtes Benediktinerstift an der Donau",
-            "Bekannter Aussichtspunkt in Linz"
-        };
-
         // Marker erstellen
-        for (int i = 0; i < namen.length; i++) {
-
+        for (Ort ort : locations) {
             map.addMapMarker(new MapMarkerDot(
-                namen[i],
-                new Coordinate(lat[i], lon[i])
+                ort.name(),
+                new Coordinate(ort.latitude(), ort.longitude())
             ));
         }
 
@@ -98,12 +66,10 @@ public class MapTest extends JFrame
 
             boolean gefunden = false;
 
-            for (int i = 0; i < namen.length; i++) {
-
-                if (namen[i].equalsIgnoreCase(suche)) {
-
+            for (Ort ort : locations) {
+                if (ort.name().equalsIgnoreCase(suche)) {
                     map.setDisplayPosition(
-                        new Coordinate(lat[i], lon[i]), 12
+                        new Coordinate(ort.latitude(), ort.longitude()), 12
                     );
 
                     gefunden = true;
@@ -131,10 +97,9 @@ public class MapTest extends JFrame
                 Point klick = e.getPoint();
 
                 // Alle Orte überprüfen
-                for (int i = 0; i < namen.length; i++) {
-
+                for (Ort ort : locations) {
                     Point marker = map.getMapPosition(
-                        lat[i], lon[i]
+                        ort.latitude(), ort.longitude()
                     );
 
                     if (marker != null) {
@@ -146,8 +111,8 @@ public class MapTest extends JFrame
 
                             JOptionPane.showMessageDialog(
                                 map,
-                                infos[i],
-                                namen[i],
+                                ort.beschreibung(),
+                                ort.name(),
                                 JOptionPane.INFORMATION_MESSAGE
                             );
 
