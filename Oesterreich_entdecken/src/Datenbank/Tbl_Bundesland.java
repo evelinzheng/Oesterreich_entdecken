@@ -1,38 +1,17 @@
 package Datenbank;
 
-/****************************************************************************************************
- * 
- * TODO (lösche TODO und füge hier deinen Kommentar ein!)
- *
- * @author Prof. Gaisberger
- * @version 1.0
- *
- ****************************************************************************************************
- */
+import java.sql.Connection;
+import java.sql.SQLException;
 
-//---------------------------------------------------------------------------------------------------
-public class Tbl_Bundesland
+public final class Tbl_Bundesland
 {
-	// -------------------------------------------------------------------------------------
-	// Instanzvariablen/Klassenvariablen
+	private Tbl_Bundesland()
+	{
+	}
 
-
-	// -------------------------------------------------------------------------------------
-	// KONSTRUKTOR oder main
-
-
-	// -------------------------------------------------------------------------------------
-	// INSTANZMETHODEN
-
-
-	// -------------------------------------------------------------------------------------
-	// GETTER / SETTER 
-
-
-	// -------------------------------------------------------------------------------------
-	// TOSTRING
-
-
-
-	// -------- Ende der Klasse 
+	public static long insert(Connection connection, String name) throws SQLException
+	{
+		return DbController.insert(connection,
+				"INSERT INTO bundesland (name) VALUES (?) RETURNING id", name);
+	}
 }

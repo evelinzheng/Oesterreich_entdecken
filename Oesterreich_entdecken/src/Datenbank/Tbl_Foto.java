@@ -1,38 +1,19 @@
 package Datenbank;
 
-/****************************************************************************************************
- * 
- * TODO (lösche TODO und füge hier deinen Kommentar ein!)
- *
- * @author Prof. Gaisberger
- * @version 1.0
- *
- ****************************************************************************************************
- */
+import java.sql.Connection;
+import java.sql.SQLException;
 
-//---------------------------------------------------------------------------------------------------
-public class Tbl_Foto
+public final class Tbl_Foto
 {
-	// -------------------------------------------------------------------------------------
-	// Instanzvariablen/Klassenvariablen
+	private Tbl_Foto()
+	{
+	}
 
-
-	// -------------------------------------------------------------------------------------
-	// KONSTRUKTOR oder main
-
-
-	// -------------------------------------------------------------------------------------
-	// INSTANZMETHODEN
-
-
-	// -------------------------------------------------------------------------------------
-	// GETTER / SETTER 
-
-
-	// -------------------------------------------------------------------------------------
-	// TOSTRING
-
-
-
-	// -------- Ende der Klasse 
+	public static long insert(Connection connection, long ortId, String dateipfad, String bildunterschrift)
+			throws SQLException
+	{
+		return DbController.insert(connection,
+				"INSERT INTO foto (ort_id, dateipfad, bildunterschrift) VALUES (?, ?, ?) RETURNING id",
+				ortId, dateipfad, bildunterschrift);
+	}
 }

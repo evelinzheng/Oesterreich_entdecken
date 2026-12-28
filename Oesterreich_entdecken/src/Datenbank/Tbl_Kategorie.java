@@ -1,38 +1,18 @@
 package Datenbank;
 
-/****************************************************************************************************
- * 
- * TODO (lösche TODO und füge hier deinen Kommentar ein!)
- *
- * @author Prof. Gaisberger
- * @version 1.0
- *
- ****************************************************************************************************
- */
+import java.sql.Connection;
+import java.sql.SQLException;
 
-//---------------------------------------------------------------------------------------------------
-public class Tbl_Kategorie
+public final class Tbl_Kategorie
 {
-	// -------------------------------------------------------------------------------------
-	// Instanzvariablen/Klassenvariablen
+	private Tbl_Kategorie()
+	{
+	}
 
-
-	// -------------------------------------------------------------------------------------
-	// KONSTRUKTOR oder main
-
-
-	// -------------------------------------------------------------------------------------
-	// INSTANZMETHODEN
-
-
-	// -------------------------------------------------------------------------------------
-	// GETTER / SETTER 
-
-
-	// -------------------------------------------------------------------------------------
-	// TOSTRING
-
-
-
-	// -------- Ende der Klasse 
+	public static long insert(Connection connection, String name, String pinFarbe) throws SQLException
+	{
+		return DbController.insert(connection,
+				"INSERT INTO kategorie (name, pin_farbe) VALUES (?, ?) RETURNING id",
+				name, pinFarbe);
+	}
 }

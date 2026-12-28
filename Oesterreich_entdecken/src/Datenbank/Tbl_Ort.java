@@ -1,38 +1,20 @@
 package Datenbank;
 
-/****************************************************************************************************
- * 
- * TODO (lösche TODO und füge hier deinen Kommentar ein!)
- *
- * @author Prof. Gaisberger
- * @version 1.0
- *
- ****************************************************************************************************
- */
+import java.sql.Connection;
+import java.sql.SQLException;
 
-//---------------------------------------------------------------------------------------------------
-public class Tbl_Ort
+public final class Tbl_Ort
 {
-	// -------------------------------------------------------------------------------------
-	// Instanzvariablen/Klassenvariablen
+	private Tbl_Ort()
+	{
+	}
 
-
-	// -------------------------------------------------------------------------------------
-	// KONSTRUKTOR oder main
-
-
-	// -------------------------------------------------------------------------------------
-	// INSTANZMETHODEN
-
-
-	// -------------------------------------------------------------------------------------
-	// GETTER / SETTER 
-
-
-	// -------------------------------------------------------------------------------------
-	// TOSTRING
-
-
-
-	// -------- Ende der Klasse 
+	public static long insert(Connection connection, long bundeslandId, long kategorieId, String name,
+			String beschreibung, String adresse, double breitengrad, double laengengrad) throws SQLException
+	{
+		return DbController.insert(connection,
+				"INSERT INTO ort (bundesland_id, kategorie_id, name, beschreibung, adresse, breitengrad, "
+						+ "laengengrad) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id",
+				bundeslandId, kategorieId, name, beschreibung, adresse, breitengrad, laengengrad);
+	}
 }

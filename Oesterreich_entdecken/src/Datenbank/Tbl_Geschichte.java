@@ -1,38 +1,18 @@
 package Datenbank;
 
-/****************************************************************************************************
- * 
- * TODO (lösche TODO und füge hier deinen Kommentar ein!)
- *
- * @author Prof. Gaisberger
- * @version 1.0
- *
- ****************************************************************************************************
- */
+import java.sql.Connection;
+import java.sql.SQLException;
 
-//---------------------------------------------------------------------------------------------------
-public class Tbl_Geschichte
+public final class Tbl_Geschichte
 {
-	// -------------------------------------------------------------------------------------
-	// Instanzvariablen/Klassenvariablen
+	private Tbl_Geschichte()
+	{
+	}
 
-
-	// -------------------------------------------------------------------------------------
-	// KONSTRUKTOR oder main
-
-
-	// -------------------------------------------------------------------------------------
-	// INSTANZMETHODEN
-
-
-	// -------------------------------------------------------------------------------------
-	// GETTER / SETTER 
-
-
-	// -------------------------------------------------------------------------------------
-	// TOSTRING
-
-
-
-	// -------- Ende der Klasse 
+	public static long insert(Connection connection, long ortId, String titel, String text) throws SQLException
+	{
+		return DbController.insert(connection,
+				"INSERT INTO geschichte (ort_id, titel, text) VALUES (?, ?, ?) RETURNING id",
+				ortId, titel, text);
+	}
 }

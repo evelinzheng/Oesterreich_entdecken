@@ -1,38 +1,18 @@
 package Datenbank;
 
-/****************************************************************************************************
- * 
- * TODO (lösche TODO und füge hier deinen Kommentar ein!)
- *
- * @author Prof. Gaisberger
- * @version 1.0
- *
- ****************************************************************************************************
- */
+import java.sql.Connection;
+import java.sql.SQLException;
 
-//---------------------------------------------------------------------------------------------------
-public class Tbl_Ort_Aktivitaet
+public final class Tbl_Ort_Aktivitaet
 {
-	// -------------------------------------------------------------------------------------
-	// Instanzvariablen/Klassenvariablen
+	private Tbl_Ort_Aktivitaet()
+	{
+	}
 
-
-	// -------------------------------------------------------------------------------------
-	// KONSTRUKTOR oder main
-
-
-	// -------------------------------------------------------------------------------------
-	// INSTANZMETHODEN
-
-
-	// -------------------------------------------------------------------------------------
-	// GETTER / SETTER 
-
-
-	// -------------------------------------------------------------------------------------
-	// TOSTRING
-
-
-
-	// -------- Ende der Klasse 
+	public static int link(Connection connection, long ortId, long aktivitaetId) throws SQLException
+	{
+		return DbController.executeUpdate(connection,
+				"INSERT INTO ort_aktivitaet (ort_id, aktivitaet_id) VALUES (?, ?)",
+				ortId, aktivitaetId);
+	}
 }
