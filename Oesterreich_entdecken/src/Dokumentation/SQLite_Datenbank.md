@@ -45,6 +45,18 @@ die vorhandenen `Tbl_*`-Klassen. Werte werden über `PreparedStatement`-Paramete
 beschreibung, adresse, breitengrad, laengengrad)`. Bei allen Verbindungen müssen
 die Ressourcen mit try-with-resources geschlossen werden.
 
+## Orte und Aktivitäten auf der Karte anzeigen
+
+Nach dem einmaligen Aufbau der Datenbank `openStreetMap._Main_openStreetMap`
+starten; in Eclipse dazu diese Klasse als Java-Anwendung ausführen. Die Datei
+`oesterreich_entdecken.sqlite` muss im Arbeitsverzeichnis des Projekts liegen.
+Die Karte lädt aktive Orte, Bundesland, Kategorie und verknüpfte Aktivitäten
+gemeinsam aus SQLite. Einen Marker anklicken, um Kategorie und Aktivitäten in
+der Infobox zu sehen; Markerfarben entsprechen den Pin-Farben ihrer Kategorie.
+Orte ohne verknüpfte Aktivität zeigen „Keine Aktivitäten
+hinterlegt“; eine fehlende Datenbank wird mit einer verständlichen Fehlermeldung
+angezeigt.
+
 ## Geprüfte Orte und Quellen
 
 Ortsnamen und Koordinaten wurden am 28.12.2026 über OpenStreetMap/Nominatim

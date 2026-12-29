@@ -1,167 +1,169 @@
 package openStreetMap;
 
-import javax.swing.JFrame;
-import org.openstreetmap.gui.jmapviewer.JMapViewer;
-import org.openstreetmap.gui.jmapviewer.Coordinate;
-import org.openstreetmap.gui.jmapviewer.MapMarkerDot;
-import javax.swing.JOptionPane;
+import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import javax.swing.JTextField;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import java.awt.BorderLayout;
+import javax.swing.JTextField;
 
-/****************************************************************************************************
- * 
- * TODO (lösche TODO und füge hier deinen Kommentar ein!)
- *
- * @author Evelin Zheng
- * @version 1.0
- *
- ****************************************************************************************************
- */
+import org.openstreetmap.gui.jmapviewer.Coordinate;
+import org.openstreetmap.gui.jmapviewer.JMapViewer;
+import org.openstreetmap.gui.jmapviewer.MapMarkerDot;
 
+import model.OrtKartenEintrag;
+
+@SuppressWarnings("serial")
 public class MapTest extends JFrame
 {
-    public MapTest() {
+	private final List<OrtKartenEintrag> orte;
+	private final JMapViewer map;
 
-        setTitle("OpenStreetMap - Österreich");
-        setSize(900, 600);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
+	public MapTest(List<OrtKartenEintrag> orte)
+	{
+		this.orte = Collections.unmodifiableList(new ArrayList<>(orte));
+		map = new JMapViewer();
 
-        // Karte erstellen
-        JMapViewer map = new JMapViewer();
+		setTitle("OpenStreetMap - Österreich");
+		setSize(900, 600);
+		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setLocationRelativeTo(null);
 
-        // Startposition: Österreich
-        map.setDisplayPosition(
-            new Coordinate(47.7, 13.8), 7
-        );
+		map.setDisplayPosition(new Coordinate(47.7, 13.8), 7);
+		for (OrtKartenEintrag ort : this.orte)
+		{
+			map.addMapMarker(erstelleMarker(ort));
+		}
 
-        // Namen der Orte
-        String[] namen = {
-            "Großglockner",
-            "Stephansdom",
-            "Schloss Schönbrunn",
-            "Goldenes Dachl",
-            "Festung Hohensalzburg",
-            "Stift Melk",
-            "Pöstlingberg"
-        };
+		JPanel suchPanel = new JPanel();
+		JTextField suchfeld = new JTextField(20);
+		JButton suchButton = new JButton("Suchen");
+		suchPanel.add(suchfeld);
+		suchPanel.add(suchButton);
+		suchButton.addActionListener(event -> sucheOrt(suchfeld.getText()));
 
-        // Koordinaten der Orte
-        double[] lat = {
-            47.0742, 48.2085, 48.1845,
-            47.2683, 47.7949, 48.2271, 48.3228
-        };
+		map.addMouseListener(new MouseAdapter()
+		{
+			@Override
+			public void mouseClicked(MouseEvent event)
+			{
+				OrtKartenEintrag ort = findeMarker(event.getPoint());
+				if (ort != null)
+				{
+					JOptionPane.showMessageDialog(
+							map,
+							erstellePopupText(ort),
+							ort.getName(),
+							JOptionPane.INFORMATION_MESSAGE);
+				}
+			}
+		});
 
-        double[] lon = {
-            12.6936, 16.3731, 16.3122,
-            11.3933, 13.0477, 15.3317, 14.2549
-        };
+		add(suchPanel, BorderLayout.NORTH);
+		add(map, BorderLayout.CENTER);
+		setVisible(true);
+	}
 
-        // Informationen der Orte
-        String[] infos = {
-            "Höhe: 3.798 m\nHöchster Berg Österreichs",
-            "Berühmter Dom im Herzen Wiens",
-            "Bekanntes Schloss in Wien",
-            "Wahrzeichen der Innsbrucker Altstadt",
-            "Historische Burg in Salzburg",
-            "Berühmtes Benediktinerstift an der Donau",
-            "Bekannter Aussichtspunkt in Linz"
-        };
+	private void sucheOrt(String suche)
+	{
+		String name = suche == null ? "" : suche.trim();
+		for (OrtKartenEintrag ort : orte)
+		{
+			if (ort.getName() != null && ort.getName().equalsIgnoreCase(name))
+			{
+				map.setDisplayPosition(
+						new Coordinate(ort.getBreitengrad(), ort.getLaengengrad()),
+						12);
+				return;
+			}
+		}
 
-        // Marker erstellen
-        for (int i = 0; i < namen.length; i++) {
+		JOptionPane.showMessageDialog(
+				this,
+				"Ort nicht gefunden!",
+				"Suche",
+				JOptionPane.WARNING_MESSAGE);
+	}
 
-            map.addMapMarker(new MapMarkerDot(
-                namen[i],
-                new Coordinate(lat[i], lon[i])
-            ));
-        }
+	private OrtKartenEintrag findeMarker(Point klick)
+	{
+		OrtKartenEintrag naechsterOrt = null;
+		double kleinsterAbstand = 15;
+		for (OrtKartenEintrag ort : orte)
+		{
+			Point marker = map.getMapPosition(ort.getBreitengrad(), ort.getLaengengrad());
+			if (marker != null)
+			{
+				double abstand = marker.distance(klick);
+				if (abstand < kleinsterAbstand)
+				{
+					kleinsterAbstand = abstand;
+					naechsterOrt = ort;
+				}
+			}
+		}
+		return naechsterOrt;
+	}
 
-        // Suchfeld erstellen
-        JPanel suchPanel = new JPanel();
+	private static MapMarkerDot erstelleMarker(OrtKartenEintrag ort)
+	{
+		if (ort.getPinFarbe() != null)
+		{
+			try
+			{
+				MapMarkerDot marker = new MapMarkerDot(
+						Color.decode(ort.getPinFarbe()),
+						ort.getBreitengrad(),
+						ort.getLaengengrad());
+				marker.setName(ort.getName());
+				return marker;
+			}
+			catch (NumberFormatException exception)
+			{
+				System.err.println("Ungültige Pin-Farbe für Ort \"" + ort.getName()
+						+ "\"; Standardmarker wird verwendet.");
+			}
+		}
+		return new MapMarkerDot(
+				ort.getName(),
+				new Coordinate(ort.getBreitengrad(), ort.getLaengengrad()));
+	}
 
-        JTextField suchfeld = new JTextField(20);
-        JButton suchButton = new JButton("Suchen");
+	static String erstellePopupText(OrtKartenEintrag ort)
+	{
+		StringBuilder text = new StringBuilder();
+		text.append("Bundesland: ").append(anzeigeWert(ort.getBundesland())).append('\n');
+		text.append("Kategorie: ").append(anzeigeWert(ort.getKategorie()));
+		if (ort.getPinFarbe() != null && !ort.getPinFarbe().trim().isEmpty())
+		{
+			text.append(" (").append(ort.getPinFarbe().trim()).append(')');
+		}
+		text.append("\n\n").append(anzeigeWert(ort.getBeschreibung())).append("\n\n");
+		text.append("Aktivitäten:\n");
+		if (ort.getAktivitaeten().isEmpty())
+		{
+			text.append("Keine Aktivitäten hinterlegt.");
+		}
+		else
+		{
+			for (String aktivitaet : ort.getAktivitaeten())
+			{
+				text.append("- ").append(aktivitaet).append('\n');
+			}
+		}
+		return text.toString().trim();
+	}
 
-        suchPanel.add(suchfeld);
-        suchPanel.add(suchButton);
-
-        // Suchfunktion
-        suchButton.addActionListener(e -> {
-
-            String suche = suchfeld.getText().trim();
-
-            boolean gefunden = false;
-
-            for (int i = 0; i < namen.length; i++) {
-
-                if (namen[i].equalsIgnoreCase(suche)) {
-
-                    map.setDisplayPosition(
-                        new Coordinate(lat[i], lon[i]), 12
-                    );
-
-                    gefunden = true;
-                    break;
-                }
-            }
-
-            if (!gefunden) {
-
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Ort nicht gefunden!",
-                    "Suche",
-                    JOptionPane.WARNING_MESSAGE
-                );
-            }
-        });
-
-        // Mausklick auf der Karte erkennen
-        map.addMouseListener(new MouseAdapter() {
-
-            @Override
-            public void mouseClicked(MouseEvent e) {
-
-                Point klick = e.getPoint();
-
-                // Alle Orte überprüfen
-                for (int i = 0; i < namen.length; i++) {
-
-                    Point marker = map.getMapPosition(
-                        lat[i], lon[i]
-                    );
-
-                    if (marker != null) {
-
-                        double abstand = marker.distance(klick);
-
-                        // Prüfen, ob Marker angeklickt wurde
-                        if (abstand < 15) {
-
-                            JOptionPane.showMessageDialog(
-                                map,
-                                infos[i],
-                                namen[i],
-                                JOptionPane.INFORMATION_MESSAGE
-                            );
-
-                            break;
-                        }
-                    }
-                }
-            }
-        });
-
-        // Suchfeld und Karte zum Fenster hinzufügen
-        add(suchPanel, BorderLayout.NORTH);
-        add(map, BorderLayout.CENTER);
-
-        setVisible(true);
-    }
+	private static String anzeigeWert(String wert)
+	{
+		return wert == null || wert.trim().isEmpty() ? "Keine Angabe" : wert.trim();
+	}
 }
