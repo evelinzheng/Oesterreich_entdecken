@@ -5,22 +5,30 @@ Das Datenbankschema liegt in `src/Datenbank/schema.sql`, Beispieldaten stehen in
 `Datenbank.Tbl_Bundesland`, `Tbl_Kategorie`, `Tbl_Ort`, `Tbl_Aktivitaet`,
 `Tbl_Ort_Aktivitaet`, `Tbl_Tipp`, `Tbl_Geschichte` und `Tbl_Foto`.
 
-## Einmaliger Aufbau
+## Datenbankstart
 
-Im Projektordner `Oesterreich_entdecken` eine neue, leere Datenbank anlegen und
-beide Skripte in dieser Reihenfolge ausführen:
+Beim Start von `openStreetMap._Main_openStreetMap` wird der Projektordner anhand
+der SQLite-Skripte gefunden. Die Anwendung legt bei Bedarf den Ordner `data` und
+die Datenbank `data/oesterreich_entdecken.sqlite` im Projektordner an und führt
+`schema.sql` sowie `seed.sql` in einer Transaktion aus. Das geschieht auch bei
+späteren Starts, um fehlende Tabellen oder Seed-Daten zu ergänzen; Schema und
+Seed sind idempotent, daher entstehen keine doppelten Beispieldatensätze. Der
+lokale Datenordner wird nicht versioniert.
+
+Optional lassen sich die Skripte manuell mit SQLite ausführen; dafür muss der
+Ordner `data` vorher angelegt werden:
 
 ```sh
-sqlite3 oesterreich_entdecken.sqlite < src/Datenbank/schema.sql
-sqlite3 oesterreich_entdecken.sqlite < src/Datenbank/seed.sql
+sqlite3 data/oesterreich_entdecken.sqlite < src/Datenbank/schema.sql
+sqlite3 data/oesterreich_entdecken.sqlite < src/Datenbank/seed.sql
 ```
 
-Die Skripte löschen keine Tabellen oder Nutzerdatensätze. `seed.sql` verwendet feste
-IDs, aktualisiert die zehn alten Beispielorte nur, wenn ID und alter Beispielname
-übereinstimmen, und fügt weitere Orte nur bei freien IDs ein. Aktivitäten und
-Verknüpfungen werden idempotent ergänzt. Die zuvor angelegten zehn Platzhalter-
-Fotopfade werden entfernt; neue Fotoeinträge werden nicht angelegt, solange keine
-zugehörigen Dateien vorhanden sind.
+Die Skripte löschen keine Tabellen oder Nutzerdatensätze. `seed.sql` verwendet
+feste IDs, aktualisiert die zehn alten Beispielorte nur, wenn ID und alter
+Beispielname übereinstimmen, und fügt weitere Orte nur bei freien IDs ein.
+Aktivitäten und Verknüpfungen werden idempotent ergänzt. Die zuvor angelegten
+Platzhalter-Fotopfade werden entfernt; neue Fotoeinträge werden nicht angelegt,
+solange keine zugehörigen Dateien vorhanden sind.
 
 ## Tabellen und Regeln
 
@@ -48,13 +56,13 @@ die Ressourcen mit try-with-resources geschlossen werden.
 ## Orte und Aktivitäten auf der Karte anzeigen
 
 Nach dem einmaligen Aufbau der Datenbank `openStreetMap._Main_openStreetMap`
-starten; in Eclipse dazu diese Klasse als Java-Anwendung ausführen. Die Datei
-`oesterreich_entdecken.sqlite` muss im Arbeitsverzeichnis des Projekts liegen.
+starten; in Eclipse dazu diese Klasse als Java-Anwendung ausführen. Die Anwendung
+legt die Datenbank im Projektordner unter `data/oesterreich_entdecken.sqlite` an.
 Die Karte lädt aktive Orte, Bundesland, Kategorie und verknüpfte Aktivitäten
 gemeinsam aus SQLite. Einen Marker anklicken, um Kategorie und Aktivitäten in
 der Infobox zu sehen; Markerfarben entsprechen den Pin-Farben ihrer Kategorie.
-Orte ohne verknüpfte Aktivität zeigen „Keine Aktivitäten
-hinterlegt“; eine fehlende Datenbank wird mit einer verständlichen Fehlermeldung
+Orte ohne verknüpfte Aktivität zeigen „Keine Aktivitäten hinterlegt“; Fehler beim
+Anlegen oder Befüllen der Datenbank werden mit einer verständlichen Meldung
 angezeigt.
 
 ## Geprüfte Orte und Quellen
