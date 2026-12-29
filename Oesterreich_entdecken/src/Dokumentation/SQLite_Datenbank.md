@@ -7,7 +7,7 @@ Das Datenbankschema liegt in `src/Datenbank/schema.sql`, Beispieldaten stehen in
 
 ## Datenbankstart
 
-Beim Start von `openStreetMap._Main_openStreetMap` wird der Projektordner anhand
+Beim Start von `app._Main_App` wird der Projektordner anhand
 der SQLite-Skripte gefunden. Die Anwendung legt bei Bedarf den Ordner `data` und
 die Datenbank `data/oesterreich_entdecken.sqlite` im Projektordner an und führt
 `schema.sql` sowie `seed.sql` in einer Transaktion aus. Das geschieht auch bei
@@ -53,16 +53,16 @@ die vorhandenen `Tbl_*`-Klassen. Werte werden über `PreparedStatement`-Paramete
 beschreibung, adresse, breitengrad, laengengrad)`. Bei allen Verbindungen müssen
 die Ressourcen mit try-with-resources geschlossen werden.
 
-## Orte und Aktivitäten auf der Karte anzeigen
+## Hauptanwendung
 
-Nach dem einmaligen Aufbau der Datenbank `openStreetMap._Main_openStreetMap`
-starten; in Eclipse dazu diese Klasse als Java-Anwendung ausführen. Die Anwendung
-legt die Datenbank im Projektordner unter `data/oesterreich_entdecken.sqlite` an.
-Die Karte lädt aktive Orte, Bundesland, Kategorie und verknüpfte Aktivitäten
-gemeinsam aus SQLite. Einen Marker anklicken, um Kategorie und Aktivitäten in
-der Infobox zu sehen; Markerfarben entsprechen den Pin-Farben ihrer Kategorie.
-Orte ohne verknüpfte Aktivität zeigen „Keine Aktivitäten hinterlegt“; Fehler beim
-Anlegen oder Befüllen der Datenbank werden mit einer verständlichen Meldung
+In Eclipse `app._Main_App` als Java-Anwendung ausführen. Der ältere Einstieg
+`openStreetMap._Main_openStreetMap` leitet ebenfalls dorthin weiter. Das
+Hauptfenster lädt aktive Orte aus SQLite in die Karte. Suchbegriff, Bundesland-
+und Kategorieauswahl filtern direkt über parametrisierte DB-Abfragen. Marker
+verwenden die Pinfarbe der Kategorie; Anklicken zeigt Bundesland, Kategorie,
+Beschreibung und verknüpfte Aktivitäten. Das Zahnrad öffnet die tabellarische
+Ortsübersicht. Orte ohne Aktivität zeigen „Keine Aktivitäten hinterlegt“.
+Initialisierungs- und Abfragefehler werden mit einer verständlichen Meldung
 angezeigt.
 
 ## Geprüfte Orte und Quellen

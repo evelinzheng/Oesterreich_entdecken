@@ -1,38 +1,38 @@
 package controller;
 
-/****************************************************************************************************
- * 
- * TODO (lösche TODO und füge hier deinen Kommentar ein!)
- *
- * @author Prof. Gaisberger
- * @version 1.0
- *
- ****************************************************************************************************
- */
+import java.sql.SQLException;
+import java.util.List;
 
-//---------------------------------------------------------------------------------------------------
-public class OrtController
+import model.DataModel;
+import model.OrtKartenEintrag;
+
+public final class OrtController
 {
-	// -------------------------------------------------------------------------------------
-	// Instanzvariablen/Klassenvariablen
+	private final DataModel dataModel;
 
+	public OrtController(DataModel dataModel)
+	{
+		this.dataModel = dataModel;
+	}
 
-	// -------------------------------------------------------------------------------------
-	// KONSTRUKTOR oder main
+	public List<OrtKartenEintrag> sucheAktiveOrte(String suchbegriff, String bundesland, String kategorie)
+			throws SQLException
+	{
+		return dataModel.findAktiveOrte(suchbegriff, bundesland, kategorie);
+	}
 
+	public List<OrtKartenEintrag> ladeAktiveOrte() throws SQLException
+	{
+		return dataModel.findAlleAktivenOrte();
+	}
 
-	// -------------------------------------------------------------------------------------
-	// INSTANZMETHODEN
+	public List<String> ladeBundeslaender() throws SQLException
+	{
+		return dataModel.findBundeslaender();
+	}
 
-
-	// -------------------------------------------------------------------------------------
-	// GETTER / SETTER 
-
-
-	// -------------------------------------------------------------------------------------
-	// TOSTRING
-
-
-
-	// -------- Ende der Klasse 
+	public List<String> ladeKategorien() throws SQLException
+	{
+		return dataModel.findKategorien();
+	}
 }

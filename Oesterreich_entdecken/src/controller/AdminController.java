@@ -1,38 +1,33 @@
 package controller;
 
-/****************************************************************************************************
- * 
- * TODO (lösche TODO und füge hier deinen Kommentar ein!)
- *
- * @author Prof. Gaisberger
- * @version 1.0
- *
- ****************************************************************************************************
- */
+import java.sql.SQLException;
 
-//---------------------------------------------------------------------------------------------------
-public class AdminController
+import view.Hauptfenster;
+import view.Verwaltung;
+
+public final class AdminController
 {
-	// -------------------------------------------------------------------------------------
-	// Instanzvariablen/Klassenvariablen
+	private final OrtController ortController;
+	private final Hauptfenster hauptfenster;
 
+	public AdminController(OrtController ortController, Hauptfenster hauptfenster)
+	{
+		this.ortController = ortController;
+		this.hauptfenster = hauptfenster;
+		hauptfenster.setVerwaltungsaktion(this::oeffneVerwaltung);
+	}
 
-	// -------------------------------------------------------------------------------------
-	// KONSTRUKTOR oder main
-
-
-	// -------------------------------------------------------------------------------------
-	// INSTANZMETHODEN
-
-
-	// -------------------------------------------------------------------------------------
-	// GETTER / SETTER 
-
-
-	// -------------------------------------------------------------------------------------
-	// TOSTRING
-
-
-
-	// -------- Ende der Klasse 
+	private void oeffneVerwaltung()
+	{
+		try
+		{
+			Verwaltung verwaltung = new Verwaltung(hauptfenster, ortController.ladeAktiveOrte());
+			verwaltung.setVisible(true);
+		}
+		catch (SQLException exception)
+		{
+			hauptfenster.zeigeFehler("Die Ortsverwaltung konnte nicht geladen werden.\n"
+					+ exception.getMessage());
+		}
+	}
 }

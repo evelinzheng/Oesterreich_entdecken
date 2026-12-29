@@ -1,38 +1,50 @@
 package controller;
 
-/****************************************************************************************************
- * 
- * TODO (lösche TODO und füge hier deinen Kommentar ein!)
- *
- * @author Prof. Gaisberger
- * @version 1.0
- *
- ****************************************************************************************************
- */
+import java.sql.SQLException;
 
-//---------------------------------------------------------------------------------------------------
-public class FilterController
+import view.Hauptfenster;
+
+public final class FilterController
 {
-	// -------------------------------------------------------------------------------------
-	// Instanzvariablen/Klassenvariablen
+	private final OrtController ortController;
+	private final Hauptfenster hauptfenster;
 
+	public FilterController(OrtController ortController, Hauptfenster hauptfenster)
+	{
+		this.ortController = ortController;
+		this.hauptfenster = hauptfenster;
+		hauptfenster.setFilteraktion(this::filtereOrte);
+	}
 
-	// -------------------------------------------------------------------------------------
-	// KONSTRUKTOR oder main
+	public void initialisiere()
+	{
+		try
+		{
+			hauptfenster.setFilterOptionen(
+					ortController.ladeBundeslaender(),
+					ortController.ladeKategorien());
+			filtereOrte();
+		}
+		catch (SQLException exception)
+		{
+			hauptfenster.zeigeFehler("Die Filteroptionen konnten nicht geladen werden.\n"
+					+ exception.getMessage());
+		}
+	}
 
-
-	// -------------------------------------------------------------------------------------
-	// INSTANZMETHODEN
-
-
-	// -------------------------------------------------------------------------------------
-	// GETTER / SETTER 
-
-
-	// -------------------------------------------------------------------------------------
-	// TOSTRING
-
-
-
-	// -------- Ende der Klasse 
+	public void filtereOrte()
+	{
+		try
+		{
+			hauptfenster.zeigeOrte(ortController.sucheAktiveOrte(
+					hauptfenster.getSuchbegriff(),
+					hauptfenster.getBundeslandFilter(),
+					hauptfenster.getKategorieFilter()));
+		}
+		catch (SQLException exception)
+		{
+			hauptfenster.zeigeFehler("Die Orte konnten nicht gefiltert werden.\n"
+					+ exception.getMessage());
+		}
+	}
 }

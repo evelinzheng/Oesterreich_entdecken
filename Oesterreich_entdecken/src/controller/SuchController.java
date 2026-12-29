@@ -1,38 +1,11 @@
 package controller;
 
-/****************************************************************************************************
- * 
- * TODO (lösche TODO und füge hier deinen Kommentar ein!)
- *
- * @author Prof. Gaisberger
- * @version 1.0
- *
- ****************************************************************************************************
- */
+import view.Hauptfenster;
 
-//---------------------------------------------------------------------------------------------------
-public class SuchController
+public final class SuchController
 {
-	// -------------------------------------------------------------------------------------
-	// Instanzvariablen/Klassenvariablen
-
-
-	// -------------------------------------------------------------------------------------
-	// KONSTRUKTOR oder main
-
-
-	// -------------------------------------------------------------------------------------
-	// INSTANZMETHODEN
-
-
-	// -------------------------------------------------------------------------------------
-	// GETTER / SETTER 
-
-
-	// -------------------------------------------------------------------------------------
-	// TOSTRING
-
-
-
-	// -------- Ende der Klasse 
+	public SuchController(Hauptfenster hauptfenster, FilterController filterController)
+	{
+		hauptfenster.setSuchaktion(filterController::filtereOrte);
+	}
 }
