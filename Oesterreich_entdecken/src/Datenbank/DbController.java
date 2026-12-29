@@ -23,6 +23,15 @@ public final class DbController
 			throw new IllegalArgumentException("Der Datenbankpfad darf nicht leer sein.");
 		}
 
+		try
+		{
+			Class.forName("org.sqlite.JDBC");
+		}
+		catch (ClassNotFoundException exception)
+		{
+			throw new SQLException("Der SQLite-JDBC-Treiber fehlt im Klassenpfad.", exception);
+		}
+
 		Connection connection = DriverManager.getConnection("jdbc:sqlite:" + databasePath);
 		try (Statement statement = connection.createStatement())
 		{

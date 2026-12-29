@@ -65,6 +65,12 @@ Ortsübersicht. Orte ohne Aktivität zeigen „Keine Aktivitäten hinterlegt“.
 Initialisierungs- und Abfragefehler werden mit einer verständlichen Meldung
 angezeigt.
 
+Die Eclipse-Konfiguration bindet SQLite über
+`ExternalJars/sqlite-jdbc-3.36.0.3.jar` ein. Für die Kartenansicht wird außerdem
+`ExternalJars/JMapViewer-1.14.1.jar` benötigt. Beide Einträge sind relativ zum
+Projektordner; der SQLite-Treiber wird beim Öffnen einer Datenbankverbindung
+explizit geladen.
+
 ## Geprüfte Orte und Quellen
 
 Ortsnamen und Koordinaten wurden am 28.12.2026 über OpenStreetMap/Nominatim
